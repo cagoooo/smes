@@ -718,9 +718,9 @@ async function loadAiSettings() {
         const tempValEl = document.getElementById('ai-temp-val');
         const tokensEl = document.getElementById('ai-max-tokens');
         if (modelEl) {
-            modelEl.value = data.model || 'gemini-2.5-flash-lite';
+            modelEl.value = data.model || 'gemini-3.5-flash-lite';
             // 同步自訂下拉 UI
-            syncCustomSelect(data.model || 'gemini-2.5-flash-lite');
+            syncCustomSelect(data.model || 'gemini-3.5-flash-lite');
         }
         if (tempEl) {
             tempEl.value = data.temperature ?? 0.7;
@@ -785,9 +785,8 @@ document.addEventListener('input', e => {
 // 自訂下拉選單（Custom Select）接管 #ai-model
 // ───────────────────────────────────────────────────────────────
 const CS_OPTIONS = [
-    { value: 'gemini-2.5-flash-lite', icon: '⚡', label: 'gemini-2.5-flash-lite', badge: '最快最省', badgeClass: 'fastest' },
-    { value: 'gemini-2.5-flash', icon: '🚀', label: 'gemini-2.5-flash', badge: '均衡推薦', badgeClass: 'balanced' },
-    { value: 'gemini-2.5-pro', icon: '💎', label: 'gemini-2.5-pro', badge: '最強效能', badgeClass: 'powerful' },
+    { value: 'gemini-3.5-flash-lite', icon: '⚡', label: 'gemini-3.5-flash-lite', badge: '最快最省', badgeClass: 'fastest' },
+    { value: 'gemini-3.8-flash', icon: '🚀', label: 'gemini-3.8-flash', badge: '品質較好', badgeClass: 'balanced' },
 ];
 
 const csTrigger = document.getElementById('cs-model-trigger');
@@ -849,7 +848,7 @@ document.addEventListener('keydown', e => {
 });
 
 // 初始同步（頁面載入時用 native select 的預設值）
-syncCustomSelect(nativeSelect?.value || 'gemini-2.5-flash-lite');
+syncCustomSelect(nativeSelect?.value || 'gemini-3.5-flash-lite');
 
 // ── 知識庫：下載按鈕（動態插入）+ 頁面切換自動載入 ──────────────
 (function initKbExtras() {

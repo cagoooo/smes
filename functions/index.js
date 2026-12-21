@@ -84,14 +84,14 @@ exports.askGemini = onCall(
         if (!key) throw new HttpsError('internal', 'API Key 未設定。');
 
         // ── 動態讀取 AI 設定 ──
-        let aiModel = 'gemini-2.5-flash-lite';
+        let aiModel = 'gemini-3.5-flash-lite';
         let aiTemperature = 0.7;
         let aiMaxTokens = 1024;
         try {
             const aiSnap = await db.doc('config/aiSettings').get();
             if (aiSnap.exists) {
                 const d = aiSnap.data();
-                if (d.model) aiModel = d.model;
+                if (d.model) aiModel = normalizeModel(d.model);
                 if (typeof d.temperature === 'number') aiTemperature = d.temperature;
                 if (typeof d.maxTokens === 'number') aiMaxTokens = d.maxTokens;
             }
@@ -505,11 +505,18 @@ exports.getAiSettings = onCall(
     async (request) => {
         await checkAdmin(request);
         const snap = await db.doc('config/aiSettings').get();
-        if (snap.exists) return snap.data();
+        if (snap.exists) { const d = snap.data(); return { ...d, model: normalizeModel(d.model || 'gemini-3.5-flash-lite') }; }
         // 預設值
-        return { model: 'gemini-2.5-flash-lite', temperature: 0.7, maxTokens: 1024 };
+        return { model: 'gemini-3.5-flash-lite', temperature: 0.7, maxTokens: 1024 };
     }
 );
+
+// gemini-2.x 已於 2026-12-01 停用或不開放新專案：舊設定自動換成新型號
+function normalizeModel(model) {
+    if (model === 'gemini-2.5-pro' || model === 'gemini-2.5-flash') return 'gemini-3.8-flash';
+    if (/^gemini-[12]\./.test(model)) return 'gemini-3.5-flash-lite';
+    return model;
+}
 
 // ─── setAiSettings：更新 AI 模型設定 ────────────────────────────────────────
 exports.setAiSettings = onCall(
@@ -517,7 +524,7 @@ exports.setAiSettings = onCall(
     async (request) => {
         await checkAdmin(request);
         const { model, temperature, maxTokens } = request.data;
-        const VALID_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+        const VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
         if (!VALID_MODELS.includes(model)) throw new HttpsError('invalid-argument', '無效的模型名稱。');
         if (typeof temperature !== 'number' || temperature < 0 || temperature > 2) {
             throw new HttpsError('invalid-argument', 'temperature 必須介於 0～2。');
